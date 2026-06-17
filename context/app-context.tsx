@@ -3,7 +3,7 @@
 import { createContext, useContext, useState, type ReactNode, type Dispatch, type SetStateAction } from "react"
 import type { Gap, MaturityScore } from "@/lib/mock-data"
 
-export type SectionId = "dashboard" | "upload" | "gaps" | "policy" | "reports" | "settings"
+export type SectionId = "dashboard" | "upload" | "history" | "gaps" | "policy" | "reports" | "settings"
 
 export interface GeneratedPolicy {
   controlId: string

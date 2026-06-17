@@ -1,12 +1,13 @@
 "use client"
 
-import { ShieldCheck, LayoutDashboard, Upload, ShieldAlert, Sparkles, FileDown, Settings, Sparkle } from "lucide-react"
+import { ShieldCheck, LayoutDashboard, Upload, ShieldAlert, Sparkles, FileDown, Settings, Sparkle, History as HistoryIcon } from "lucide-react"
 import { useAppContext, type SectionId } from "@/context/app-context"
 import { cn } from "@/lib/utils"
 
 const NAV_ITEMS: { id: SectionId; label: string; icon: any; badge?: string }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "upload", label: "Upload Audit Data", icon: Upload },
+  { id: "history", label: "Assessment History", icon: HistoryIcon },
   { id: "gaps", label: "Gap Analysis", icon: ShieldAlert },
   { id: "policy", label: "Policy Generator", icon: Sparkles, badge: "AI" },
   { id: "reports", label: "Reports & Export", icon: FileDown },

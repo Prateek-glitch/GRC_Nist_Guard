@@ -1,5 +1,7 @@
 "use client"
 
+import { useEffect, useState } from "react"
+
 import { ShieldOff, Activity, GitBranch, Sparkles, ClipboardList, AlertTriangle, TrendingUp, Radar } from "lucide-react"
 import {
   RadialBarChart,
@@ -31,10 +33,24 @@ import {
 } from "@/components/ui/table"
 import { useAppContext } from "@/context/app-context"
 import { FUNCTION_COLORS, type FunctionKey } from "@/lib/mock-data"
+import { getProjectHistory } from "@/lib/supabase-queries"
 import { cn } from "@/lib/utils"
 
 export function Dashboard() {
   const { maturityScore, gaps, policiesCount, setActiveSection, setFilterFunction } = useAppContext()
+  const [historyData, setHistoryData] = useState<any[]>([])
+
+  useEffect(() => {
+    async function loadHistory() {
+      if (maturityScore && (maturityScore as any).projectName) {
+        const history = await getProjectHistory((maturityScore as any).projectName)
+        setHistoryData(history)
+      } else if (maturityScore) {
+        setHistoryData(maturityScore.history || [])
+      }
+    }
+    loadHistory()
+  }, [maturityScore])
 
   if (!maturityScore) {
     return (
@@ -197,7 +213,7 @@ export function Dashboard() {
         <p className="mb-4 text-xs text-zinc-500">Historical audit results vs. Tier 3 target</p>
         <div className="h-[220px]">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={maturityScore.history} margin={{ top: 16, right: 24, left: 0, bottom: 0 }}>
+            <LineChart data={historyData.length > 0 ? historyData : maturityScore.history} margin={{ top: 16, right: 24, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
               <XAxis dataKey="date" stroke="#52525b" tick={{ fill: "#a1a1aa", fontSize: 11 }} />
               <YAxis

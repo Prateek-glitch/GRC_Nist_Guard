@@ -9,6 +9,7 @@ import { GapAnalysis } from "@/components/sections/gap-analysis"
 import { PolicyGenerator } from "@/components/sections/policy-generator"
 import { Reports } from "@/components/sections/reports"
 import { Settings } from "@/components/sections/settings"
+import { History } from "@/components/sections/history"
 
 export default function Page() {
   const { activeSection } = useAppContext()
@@ -21,6 +22,7 @@ export default function Page() {
         <main className="flex-1 px-4 py-6 md:px-8 md:py-8">
           {activeSection === "dashboard" && <Dashboard />}
           {activeSection === "upload" && <UploadAudit />}
+          {activeSection === "history" && <History />}
           {activeSection === "gaps" && <GapAnalysis />}
           {activeSection === "policy" && <PolicyGenerator />}
           {activeSection === "reports" && <Reports />}

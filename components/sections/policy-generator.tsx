@@ -630,6 +630,7 @@ import {
 import { useAppContext, type GeneratedPolicy } from "@/context/app-context"
 import { useToast } from "@/hooks/use-toast"
 import { FUNCTION_COLORS, type Gap } from "@/lib/mock-data"
+import { exportPolicyToDocx, exportElementToPDF } from "@/lib/export-utils"
 import { cn } from "@/lib/utils"
 
 const LANGUAGES = [
@@ -782,7 +783,7 @@ export function PolicyGenerator() {
 function simulateDownload(toast: ReturnType<typeof useToast>["toast"], kind: string) {
   toast({ title: `Preparing ${kind}...`, description: "Compiling document." })
   setTimeout(() => {
-    toast({ title: `Policy ${kind} downloaded`, description: `Successfully exported as ${kind}.` })
+    toast({ title: `Policy ${kind} downloaded`, description: `Successfully exported as ${kind}. Please open the policy to export real generated ones.` })
   }, 2000)
 }
 
@@ -1038,7 +1039,7 @@ export function PolicySheet({ open, onOpenChange, gap }: PolicySheetProps) {
                 </div>
               ) : (
                 <div className="max-h-[500px] overflow-y-auto rounded-xl bg-zinc-950 p-6 border border-zinc-800">
-                  <div className="prose prose-invert max-w-none">
+                  <div id={`policy-export-${gap?.id}`} className="prose prose-invert max-w-none">
                     <ReactMarkdown
                       remarkPlugins={[remarkGfm]}
                       components={{
@@ -1105,7 +1106,11 @@ export function PolicySheet({ open, onOpenChange, gap }: PolicySheetProps) {
                         size="sm"
                         variant="outline"
                         disabled={!policyMd}
-                        onClick={() => simulateDownload(toast, "PDF")}
+                        onClick={async () => {
+                          toast({ title: "Generating PDF...", description: "Applying LaTeX styles..." });
+                          await exportElementToPDF(`policy-export-${gap?.id}`, `${gap?.id}_policy`);
+                          toast({ title: "PDF Exported", description: "Your executive summary is ready." });
+                        }}
                         className="border-zinc-700 bg-zinc-800 text-zinc-200 hover:bg-zinc-700 disabled:opacity-50"
                       >
                         <FileDown className="mr-1 h-3 w-3" />
@@ -1126,7 +1131,11 @@ export function PolicySheet({ open, onOpenChange, gap }: PolicySheetProps) {
                         size="sm"
                         variant="outline"
                         disabled={!policyMd}
-                        onClick={() => simulateDownload(toast, "DOCX")}
+                        onClick={async () => {
+                          toast({ title: "Generating DOCX...", description: "Applying LaTeX styles..." });
+                          await exportPolicyToDocx(policyMd || "", gap?.id || "policy");
+                          toast({ title: "DOCX Exported", description: "Your executive summary is ready." });
+                        }}
                         className="border-zinc-700 bg-zinc-800 text-zinc-200 hover:bg-zinc-700 disabled:opacity-50"
                       >
                         <FileText className="mr-1 h-3 w-3" />

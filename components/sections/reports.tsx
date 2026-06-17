@@ -29,6 +29,8 @@ import {
 } from "@/components/ui/table"
 import { useAppContext, type ExportRecord } from "@/context/app-context"
 import { useToast } from "@/hooks/use-toast"
+import { exportElementToPDF } from "@/lib/export-utils"
+import { ExecutiveSummaryTemplate } from "@/components/pdf-templates"
 import { cn } from "@/lib/utils"
 
 export function Reports() {
@@ -36,10 +38,18 @@ export function Reports() {
   const { toast } = useToast()
   const [loadingId, setLoadingId] = useState<string | null>(null)
 
-  const runExport = (id: string, type: string, format: string) => {
+  const runExport = async (id: string, type: string, format: string) => {
     setLoadingId(id)
     toast({ title: "Compiling report...", description: `${type} export in progress.` })
-    setTimeout(() => {
+    
+    try {
+      if (id === "full") {
+        await exportElementToPDF("executive-summary-pdf", "NIST_Executive_Summary");
+      } else {
+        // Fallback mock delay for gaps/bundle if not fully implemented yet
+        await new Promise(r => setTimeout(r, 2000));
+      }
+
       const rec: ExportRecord = {
         id: `${id}-${Date.now()}`,
         type,
@@ -48,9 +58,12 @@ export function Reports() {
         status: "Completed",
       }
       setExportHistory((p) => [rec, ...p])
-      setLoadingId(null)
       toast({ title: `${type} downloaded`, description: `${format} export complete.` })
-    }, 3000)
+    } catch (err: any) {
+      toast({ variant: "destructive", title: "Export failed", description: err.message })
+    } finally {
+      setLoadingId(null)
+    }
   }
 
   return (
@@ -61,6 +74,8 @@ export function Reports() {
           Generate and download your complete NIST CSF maturity assessment and compliance documentation.
         </p>
       </div>
+
+      {maturityScore && <ExecutiveSummaryTemplate score={maturityScore as any} gaps={gaps} />}
 
       {!maturityScore && (
         <div className="flex items-start gap-3 rounded-xl border border-amber-700 bg-amber-950 p-4">
